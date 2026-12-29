@@ -1,0 +1,7 @@
+Image.gz
+Image.*
+*.o
+*.cmd
+*.d
+modules.order
+Module.symvers
