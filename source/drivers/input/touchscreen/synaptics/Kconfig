@@ -1,0 +1,60 @@
+#
+# Passport-M1 Synaptics RMI4/DSX drivers, ported from the Passport 4.14.186
+# OEM tree (drivers/input/touchscreen/synaptics/).  The 4.14 tree built these
+# unconditionally (obj-y); here every part has its own switch.
+#
+config TOUCHSCREEN_SYNAPTICS_PASSPORT
+	bool "Passport-M1 Synaptics DSX drivers (4.14 OEM port)"
+	depends on I2C && OF
+	default n
+	help
+	  Umbrella switch for the Passport-M1 Synaptics RMI4 drivers ported
+	  from the 4.14 OEM kernel.  Say N to drop all of them.
+
+if TOUCHSCREEN_SYNAPTICS_PASSPORT
+
+config TOUCHSCREEN_SYNAPTICS_PASSPORT_DSX
+	bool "Display touchscreen (synaptics,dsx_touchpanel)"
+	default n
+	help
+	  I2C driver for the display touch controller (i2c0 0x67 on
+	  Passport-M1).  Registers input device "touch_display".
+
+config TOUCHSCREEN_SYNAPTICS_PASSPORT_DSX_FWU
+	bool "Display touchscreen firmware updater (may reflash at boot)"
+	depends on TOUCHSCREEN_SYNAPTICS_PASSPORT_DSX
+	default n
+	help
+	  4.14 synaptics_dsx_fw_update.c.  Two seconds after probe it reads
+	  the F34 config ID and, unless it is a0 06 02 30, force-reflashes
+	  the controller from /vendor/firmware/passport_display.bin.  Not
+	  needed for touch reporting.  Say N unless a reflash is intended.
+
+config TOUCHSCREEN_SYNAPTICS_PASSPORT_TOUCHPAD
+	bool "Keyboard touchpad (synaptics,dsx_touchpad)"
+	default n
+	help
+	  I2C driver for the keyboard capacitive touchpad (i2c8 0x20).
+	  Registers input device "touch_keypad".  On the stock 4.14 kernel
+	  this never probed (its irq GPIO12 is also extcon_usb host-power).
+
+config TOUCHSCREEN_SYNAPTICS_PASSPORT_TOUCHPAD_FWU
+	bool "Keyboard touchpad firmware updater (may reflash at boot)"
+	depends on TOUCHSCREEN_SYNAPTICS_PASSPORT_TOUCHPAD
+	default n
+	help
+	  4.14 synaptics_touchpad_fw_update.c (passport_keyboard.bin).
+	  Say N unless a reflash is intended.
+
+config TOUCHSCREEN_SYNAPTICS_PASSPORT_TOUCHPAD_DIAG
+	bool "Keyboard touchpad: diagnostic bus scan on probe failure"
+	depends on TOUCHSCREEN_SYNAPTICS_PASSPORT_TOUCHPAD
+	default n
+	help
+	  Diagnostic only.  If the first I2C access to the touchpad fails,
+	  keep the reset GPIO driven high (do not release the GPIOs), wait,
+	  retry 0x20 once and log a read-only scan of the touchpad's I2C bus
+	  (one 1-byte receive per address 0x03-0x77, no writes), so it can be
+	  told whether any chip answers.  Say N for normal builds.
+
+endif
