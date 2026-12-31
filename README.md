@@ -25,7 +25,7 @@ tree is its corresponding source.
 
 - `source/` — kernel source snapshot (this file's repository branch contains it; the stock
   ramdisk and any prebuilt binary are **not** included).
-- `scripts/` — build/packaging scripts (build script for fb19: TODO, see Status).
+- Build script for fb19: **TODO** (the original build was manual; see Status). The ROM repository's `build/` will reference it once written.
 - `ARTIFACTS.md` — hashes of the tested build.
 
 ## Files intentionally not distributed
